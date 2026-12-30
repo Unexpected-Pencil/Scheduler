@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h1>Employee Roster</h1>
+
+<form method="POST" action="/employees/add">
+    <input name="name" placeholder="Full Name" required>
+    <select name="role">
+        <option>Server</option>
+        <option>Bartender</option>
+        <option>Line Cook</option>
+        <option>Host</option>
+        <option>Dishwasher</option>
+    </select>
+    <button type="submit">Add Employee</button>
+</form>
+
+<table>
+    <thead>
+        <tr>
+            <th>Name</th>
+            <th>Primary Role</th>
+            <th>Action</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for emp in employees %}
+        <tr>
+            <td>{{ emp.name }}</td>
+            <td>{{ emp.role }}</td>
+            <td><a href="/employees/delete/{{ loop.index0 }}">Remove</a></td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

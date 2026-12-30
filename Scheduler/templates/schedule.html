@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h1>Weekly Shift Schedule</h1>
+
+{% if employees %}
+<form method="POST" action="/add">
+    <select name="employee" required>
+        {% for emp in employees %}
+        <option value="{{ emp.name }}">{{ emp.name }} ({{ emp.role }})</option>
+        {% endfor %}
+    </select>
+
+    <select name="role">
+        <option>Server</option>
+        <option>Bartender</option>
+        <option>Line Cook</option>
+        <option>Host</option>
+        <option>Dishwasher</option>
+    </select>
+
+    <select name="day">
+        <option>Monday</option>
+        <option>Tuesday</option>
+        <option>Wednesday</option>
+        <option>Thursday</option>
+        <option>Friday</option>
+        <option>Saturday</option>
+        <option>Sunday</option>
+    </select>
+
+    <select name="shift">
+        <option>Lunch</option>
+        <option>Dinner</option>
+    </select>
+
+    <button type="submit">Add Shift</button>
+</form>
+{% else %}
+<p>No employees on the roster yet. <a href="/employees">Add staff first</a> before scheduling shifts.</p>
+{% endif %}
+
+<table>
+    <thead>
+        <tr>
+            <th>Day</th>
+            <th>Employee</th>
+            <th>Role</th>
+            <th>Shift</th>
+            <th>Action</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for s in shifts %}
+        <tr>
+            <td>{{ s.day }}</td>
+            <td>{{ s.employee }}</td>
+            <td>{{ s.role }}</td>
+            <td>{{ s.shift }}</td>
+            <td><a href="/delete/{{ loop.index0 }}">Remove</a></td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

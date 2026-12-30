@@ -1,4 +1,4 @@
-from flask import Flask, redirect, request
+from flask import Flask, redirect, render_template, request
 
 app = Flask(__name__)
 
@@ -6,46 +6,13 @@ shifts = [
     {"employee": "Alex", "role": "Server", "day": "Friday", "shift": "Dinner"}
 ]
 employees = [
-    {"name": "Alex", "roles": "Server, Host"}
+    {"name": "Alex", "role": "Server"}
 ]
 
-@app.route("/", methods=["GET"])
+@app.route("/")
 def home():
-    rows = "".join(
-        f"<li><strong>{s['day']}</strong>: {s['employee']} ({s['role']}) | {s['shift']} "
-        f"<a href='/delete/{i}'>[Remove]</a></li>"
-        for i, s in enumerate(shifts)
-    )
-    return f"""
-    <h1>Restaurant Shift Scheduler</h1>
-    <form method="POST" action="/add">
-        <select name="employee">
-            {''.join(f'<option>{e["name"]}</option>' for e in employees)}
-        </select>
-        <select name="role">
-            <option>Server</option>
-            <option>Bartender</option>
-            <option>Line Cook</option>
-            <option>Host</option>
-            <option>Dishwasher</option>
-        </select>
-        <select name="day">
-            <option>Monday</option>
-            <option>Tuesday</option>
-            <option>Wednesday</option>
-            <option>Thursday</option>
-            <option>Friday</option>
-            <option>Saturday</option>
-            <option>Sunday</option>
-        </select>
-        <select name="shift">
-            <option>Lunch</option>
-            <option>Dinner</option>
-        </select>
-        <button type="submit">Add Shift</button>
-    </form>
-    <ul>{rows}</ul>
-    """
+    return render_template("schedule.html", employees=employees, shifts=shifts)
+
 
 @app.route("/add", methods=["POST"])
 def add_shift():
@@ -62,6 +29,25 @@ def delete_shift(index):
     if 0 <= index < len(shifts):
         shifts.pop(index)
     return redirect("/")
+
+@app.route("/employees")
+def manage_employees():
+    return render_template("employees.html", employees=employees)
+
+@app.route("/employees/add", methods=["POST"])
+def add_employee():
+    employees.append({
+        "name": request.form["name"],
+        "role": request.form["role"]
+    })
+    return redirect("/employees")
+
+@app.route("/employees/delete/<int:index>")
+def delete_employee(index):
+    if 0 <= index < len(employees):
+        employees.pop(index)
+    return redirect("/employees")
+
 
 if __name__ == "__main__":
     app.run(debug=True)
