@@ -5,6 +5,9 @@ app = Flask(__name__)
 shifts = [
     {"employee": "Alex", "role": "Server", "day": "Friday", "shift": "Dinner"}
 ]
+employees = [
+    {"name": "Alex", "roles": "Server, Host"}
+]
 
 @app.route("/", methods=["GET"])
 def home():
@@ -16,7 +19,9 @@ def home():
     return f"""
     <h1>Restaurant Shift Scheduler</h1>
     <form method="POST" action="/add">
-        <input name="employee" placeholder="Employee Name" required>
+        <select name="employee">
+            {''.join(f'<option>{e["name"]}</option>' for e in employees)}
+        </select>
         <select name="role">
             <option>Server</option>
             <option>Bartender</option>
